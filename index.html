@@ -1,0 +1,1245 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>FOOTBALL ZONE | Энциклопедия великих клубов</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --bg: #f0f4f8;
+      --surface: #ffffff;
+      --surface-soft: #e2e8f0;
+      --text: #1a202c;
+      --text-muted: #64748b;
+      --accent: #2563eb;
+      --accent-dark: #1e40af;
+      --accent-light: #dbeafe;
+      --accent-glow: rgba(37, 99, 235, 0.3);
+      --border: #cbd5e1;
+      --shadow-sm: 0 4px 12px rgba(0,0,0,0.08);
+      --shadow-md: 0 8px 24px rgba(0,0,0,0.1);
+      --shadow-lg: 0 20px 40px rgba(0,0,0,0.15);
+      --card-bg: #ffffff;
+      --header-bg: rgba(255,255,255,0.95);
+      --gradient-blue: linear-gradient(135deg, #2563eb 0%, #1e40af 100%);
+      --gradient-dark: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+      --pitch-line: rgba(37,99,235,0.1);
+    }
+    body {
+      font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+      scroll-behavior: smooth;
+      background: 
+        radial-gradient(ellipse at 50% 0%, rgba(37,99,235,0.08) 0%, transparent 60%),
+        radial-gradient(ellipse at 85% 100%, rgba(37,99,235,0.05) 0%, transparent 50%),
+        repeating-linear-gradient(0deg, #f0f4f8 0px, #f0f4f8 50px, #e8edf3 50px, #e8edf3 100px);
+      background-attachment: fixed;
+      position: relative;
+      overflow-x: hidden;
+    }
+    
+    .football-particles {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      pointer-events: none; z-index: 0; overflow: hidden;
+    }
+    .particle {
+      position: absolute; width: 6px; height: 6px;
+      background: radial-gradient(circle, var(--accent) 30%, transparent 100%);
+      border-radius: 50%; opacity: 0.15;
+      animation: float 30s infinite linear;
+    }
+    @keyframes float {
+      0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+      10% { opacity: 0.15; }
+      90% { opacity: 0.15; }
+      100% { transform: translateY(-20vh) rotate(720deg); opacity: 0; }
+    }
+    
+    .pitch-lines {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      pointer-events: none; z-index: 1;
+      background-image: 
+        linear-gradient(var(--pitch-line) 1px, transparent 1px),
+        linear-gradient(90deg, var(--pitch-line) 1px, transparent 1px);
+      background-size: 140px 140px; opacity: 0.3;
+    }
+    
+    nav {
+      position: sticky; top: 0; z-index: 100;
+      background: var(--header-bg); backdrop-filter: blur(30px);
+      display: flex; justify-content: center; gap: 6px; flex-wrap: wrap;
+      padding: 18px 24px; border-bottom: 3px solid var(--accent);
+      box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    }
+    .nav-link {
+      color: var(--text-muted); text-decoration: none; font-size: 13px;
+      font-weight: 800; padding: 14px 22px; border-radius: 8px;
+      cursor: pointer; transition: all 0.3s; text-transform: uppercase;
+      letter-spacing: 1.5px; border: 2px solid transparent;
+      position: relative; overflow: hidden;
+    }
+    .nav-link::before {
+      content: ''; position: absolute; top: 0; left: -100%;
+      width: 100%; height: 100%;
+      background: var(--gradient-blue);
+      transition: left 0.35s; z-index: -1;
+    }
+    .nav-link:hover { 
+      color: #ffffff; transform: translateY(-3px); 
+      box-shadow: 0 8px 25px var(--accent-glow);
+    }
+    .nav-link:hover::before { left: 0; }
+    .nav-link.active { 
+      background: var(--gradient-blue); color: #ffffff; 
+      border-color: var(--accent-dark); box-shadow: 0 0 20px var(--accent-glow);
+      letter-spacing: 2px; font-weight: 900;
+    }
+    
+    .page { 
+      display: none; min-height: 100vh; padding: 70px 28px 120px; 
+      animation: pageReveal 0.8s ease-out forwards; position: relative; z-index: 10;
+    }
+    .page.active { display: block; }
+    @keyframes pageReveal { 
+      0% { opacity: 0; transform: translateY(50px) scale(0.97); filter: blur(8px); } 
+      100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); } 
+    }
+    
+    .glass-card {
+      background: var(--card-bg); border-radius: 16px;
+      border: 2px solid var(--border); box-shadow: var(--shadow-md);
+      padding: 40px; transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275); 
+      position: relative; overflow: hidden;
+    }
+    .glass-card::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 5px;
+      background: var(--gradient-blue);
+      opacity: 0; transition: opacity 0.5s;
+    }
+    .glass-card:hover { 
+      transform: translateY(-10px) scale(1.02); 
+      box-shadow: var(--shadow-lg); 
+      border-color: var(--accent);
+    }
+    .glass-card:hover::before { opacity: 1; }
+    
+    .btn {
+      background: var(--gradient-blue); border: 2px solid var(--accent-dark);
+      padding: 18px 42px; border-radius: 10px; color: #ffffff;
+      font-weight: 900; cursor: pointer; transition: 0.4s;
+      text-transform: uppercase; letter-spacing: 2px; font-size: 14px;
+      position: relative; overflow: hidden;
+    }
+    .btn::after {
+      content: ''; position: absolute; top: 0; left: -100%;
+      width: 100%; height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+      transition: left 0.6s;
+    }
+    .btn:hover::after { left: 100%; }
+    .btn:hover { 
+      transform: translateY(-5px); 
+      box-shadow: 0 15px 35px var(--accent-glow);
+      letter-spacing: 3px;
+    }
+    
+    .club-emblem {
+      width: 160px; height: 160px; object-fit: contain;
+      margin: 0 auto 28px; display: block;
+      transition: all 0.7s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      cursor: pointer;
+      border: 4px solid var(--border); border-radius: 50%;
+    }
+    .club-emblem:hover { 
+      transform: rotateY(35deg) rotateX(12deg) scale(1.22) rotate(8deg); 
+      border-color: var(--accent);
+    }
+    
+    .slider-container { position: relative; overflow: hidden; border-radius: 14px; margin: 35px 0; border: 3px solid var(--border); }
+    .slider-wrapper { display: flex; transition: transform 0.7s cubic-bezier(0.25, 0.46, 0.45, 0.94); }
+    .slider-slide { 
+      min-width: 100%; background: var(--gradient-dark); padding: 50px; 
+      border-radius: 14px; text-align: center; 
+      border-left: 6px solid var(--accent);
+      box-shadow: inset 0 0 50px rgba(37,99,235,0.05); position: relative;
+    }
+    .slider-slide h3 { 
+      font-size: 2.8rem; margin-bottom: 22px; color: var(--accent); 
+      letter-spacing: 4px; font-family: 'Orbitron', sans-serif;
+    }
+    .slider-slide p { 
+      font-size: 1.35rem; color: var(--text); line-height: 1.9;
+      max-width: 850px; margin: 0 auto;
+    }
+    .slider-btn { 
+      position: absolute; top: 50%; transform: translateY(-50%); 
+      background: #ffffff; border: 3px solid var(--accent); 
+      color: var(--accent); font-size: 3rem; padding: 0 28px; 
+      cursor: pointer; border-radius: 10px; transition: 0.4s; font-weight: 900; z-index: 5;
+    }
+    .slider-btn:hover { 
+      background: var(--gradient-blue); color: #ffffff; box-shadow: 0 0 30px var(--accent-glow); 
+      border-color: var(--accent); transform: translateY(-50%) scale(1.15);
+    }
+    .slider-prev { left: 30px; } .slider-next { right: 30px; }
+    
+    .compare-container { display: flex; flex-wrap: wrap; gap: 35px; margin-top: 35px; }
+    .compare-card { 
+      flex: 1; min-width: 300px; background: var(--surface); border-radius: 14px; 
+      padding: 35px; text-align: center; border: 3px solid var(--border); 
+      transition: 0.5s; position: relative; overflow: hidden;
+    }
+    .compare-card::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+      background: var(--gradient-blue); opacity: 0; transition: opacity 0.4s;
+    }
+    .compare-card:hover { 
+      border-color: var(--accent); box-shadow: var(--shadow-lg);
+      transform: translateY(-6px);
+    }
+    .compare-card:hover::before { opacity: 1; }
+    .compare-select { 
+      width: 100%; padding: 18px; margin: 20px 0; border-radius: 10px; 
+      border: 3px solid var(--border); background: #ffffff; color: var(--text); 
+      font-weight: 800; transition: 0.4s; font-size: 16px;
+    }
+    .compare-select:focus { 
+      border-color: var(--accent); box-shadow: 0 0 20px var(--accent-glow); outline: none; 
+    }
+    .progress-bar { 
+      width: 100%; background: var(--surface-soft); border-radius: 6px; 
+      margin: 18px 0; overflow: hidden; height: 22px; border: 3px solid var(--border); position: relative;
+    }
+    .progress-fill { 
+      background: var(--gradient-blue); height: 100%; width: 0%; 
+      border-radius: 6px; box-shadow: 0 0 20px var(--accent-glow); 
+      transition: width 0.9s cubic-bezier(0.25, 0.46, 0.45, 0.94); position: relative;
+    }
+    .progress-fill::after {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+      animation: shine 2.5s infinite;
+    }
+    @keyframes shine { 0% { transform: translateX(-100%); } 100% { transform: translateX(100%); } }
+    
+    .news-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 28px; margin: 35px 0; }
+    .news-card { 
+      background: var(--surface); border-radius: 14px; padding: 28px; transition: 0.5s; 
+      border-left: 5px solid var(--accent); font-weight: 600; position: relative; overflow: hidden;
+    }
+    .news-card:hover { 
+      transform: translateY(-8px); background: var(--surface-soft); 
+      border-left-color: var(--accent-dark); box-shadow: var(--shadow-lg); 
+    }
+    
+    /* ОЧЕНЬ ШИРОКИЕ ФОТО — на всю ширину, без ограничений */
+    .team-photo { 
+      width: 100%; 
+      max-height: none; 
+      height: auto;
+      object-fit: cover; 
+      border-radius: 12px; 
+      margin: 40px 0; 
+      border: 6px solid var(--border);
+      box-shadow: var(--shadow-md);
+      transition: 0.5s;
+      display: block;
+    }
+    .team-photo:hover { 
+      box-shadow: var(--shadow-lg); 
+      border-color: var(--accent);
+      transform: scale(1.005);
+    }
+    
+    .info-grid { 
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 35px; 
+      background: var(--surface-soft); border-radius: 14px; padding: 35px; margin: 35px 0; 
+      border: 3px solid var(--border); position: relative;
+    }
+    .info-grid::before {
+      content: ''; position: absolute; top: -15px; left: 50%; transform: translateX(-50%); 
+      background: var(--gradient-blue); width: 45px; height: 45px; border-radius: 50%;
+      box-shadow: 0 0 20px var(--accent-glow);
+    }
+    .info-chip { text-align: center; min-width: 150px; padding: 20px; }
+    .info-chip strong { 
+      font-size: 2.6rem; color: var(--accent); display: block; 
+      letter-spacing: 3px; 
+      font-family: 'Orbitron', sans-serif; margin-bottom: 8px;
+    }
+    .info-chip span { color: var(--text-muted); font-weight: 700; text-transform: uppercase; letter-spacing: 2px; }
+    
+    .club-bio { 
+      background: var(--surface-soft); border-radius: 14px; padding: 35px; 
+      margin: 30px 0; border-left: 5px solid var(--accent); position: relative;
+    }
+    .club-bio p { 
+      margin-bottom: 1.5rem; text-align: justify; color: var(--text); line-height: 2; font-size: 1.1rem;
+    }
+    .club-bio h3 { 
+      margin: 2.8rem 0 1.5rem; color: var(--accent-dark); font-size: 2.2rem; 
+      border-left: 7px solid var(--accent); padding-left: 28px; 
+      letter-spacing: 2px;
+      font-family: 'Orbitron', sans-serif;
+    }
+    
+    .matches-list { 
+      background: var(--gradient-dark); border-radius: 14px; padding: 22px; 
+      margin: 40px 0; border: 3px solid var(--border); 
+    }
+    .matches-list h4 { 
+      color: var(--accent-dark); padding: 0 18px 18px; font-size: 1.6rem; 
+      text-transform: uppercase; letter-spacing: 4px; font-family: 'Orbitron', sans-serif;
+      border-bottom: 3px solid rgba(37,99,235,0.2); margin-bottom: 20px;
+    }
+    .match-item { 
+      display: flex; justify-content: space-between; align-items: center; 
+      padding: 18px 28px; background: rgba(37,99,235,0.08); margin: 14px 0; 
+      border-radius: 10px; border-left: 5px solid var(--accent); transition: 0.4s; font-weight: 700;
+    }
+    .match-item:hover { 
+      background: rgba(37,99,235,0.15); transform: translateX(10px); border-left-color: var(--accent-dark);
+    }
+    .match-score { 
+      background: var(--gradient-blue); color: #ffffff; padding: 8px 26px; border-radius: 8px; 
+      font-weight: 900; letter-spacing: 3px; font-family: 'Orbitron', sans-serif;
+      box-shadow: 0 0 15px var(--accent-glow);
+    }
+    
+    .timeline-item { 
+      border-left: 6px solid var(--accent); padding-left: 30px; margin: 25px 0; 
+      transition: 0.5s; color: var(--text-muted); position: relative; padding-bottom: 25px;
+    }
+    .timeline-item::before {
+      content: ''; position: absolute; left: -8px; top: 6px; width: 16px; height: 16px; 
+      background: var(--gradient-blue); border-radius: 50%; border: 4px solid var(--bg);
+      box-shadow: 0 0 12px var(--accent-glow);
+    }
+    .timeline-item:hover { 
+      transform: translateX(15px); background: rgba(37,99,235,0.08); 
+      border-radius: 0 12px 12px 0; color: var(--text); border-left-color: var(--accent-dark); 
+    }
+    .timeline-item strong { 
+      color: var(--accent); font-size: 1.5rem; font-family: 'Orbitron', sans-serif; letter-spacing: 2px;
+    }
+    
+    .stadium-container { display: flex; flex-direction: column; gap: 28px; }
+    .stadium-selector { display: flex; flex-wrap: wrap; gap: 20px; }
+    .stadium-marker { 
+      background: var(--surface); border-radius: 10px; padding: 18px 30px; cursor: pointer; 
+      transition: 0.4s; font-weight: 900; display: inline-block; border: 3px solid var(--border); 
+      color: var(--text-muted); font-size: 15px; position: relative; overflow: hidden;
+      text-transform: uppercase; letter-spacing: 1.5px;
+    }
+    .stadium-marker::after {
+      content: ''; position: absolute; top: 0; left: -100%; width: 100%; height: 100%;
+      background: var(--gradient-blue); transition: left 0.4s; z-index: -1;
+    }
+    .stadium-marker:hover { 
+      color: #ffffff; transform: translateX(10px); 
+      box-shadow: 0 0 20px var(--accent-glow); border-color: var(--accent);
+    }
+    .stadium-marker:hover::after { left: 0; }
+    
+    .stadium-info-panel { 
+      display: flex; flex-wrap: wrap; gap: 35px; margin-top: 28px; 
+      background: var(--surface); border-radius: 14px; padding: 35px; 
+      align-items: center; border: 3px solid var(--border); position: relative;
+    }
+    .stadium-detail-text { flex: 2; font-size: 1.15rem; color: var(--text); line-height: 2; }
+    .stadium-detail-img { flex: 1; text-align: center; position: relative; }
+    .stadium-detail-img img { 
+      max-width: 100%; border-radius: 10px; max-height: 220px; object-fit: cover; 
+      border: 4px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      transition: 0.5s;
+    }
+    .stadium-detail-img img:hover { 
+      border-color: var(--accent);
+      box-shadow: var(--shadow-md);
+    }
+    
+    .quiz-option { 
+      background: var(--surface); margin: 18px 0; padding: 22px 32px; border-radius: 10px; 
+      cursor: pointer; transition: 0.4s; font-weight: 800; border: 3px solid var(--border); 
+      font-size: 1.1rem; position: relative; overflow: hidden;
+    }
+    .quiz-option::before {
+      content: ''; position: absolute; top: 0; left: -100%; width: 100%; height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(37,99,235,0.1), transparent);
+      transition: left 0.5s;
+    }
+    .quiz-option:hover { 
+      background: var(--surface-soft); transform: translateX(15px); 
+      border-color: var(--accent); box-shadow: 0 0 20px var(--accent-glow);
+    }
+    .quiz-option:hover::before { left: 100%; }
+    .quiz-option.correct-highlight { 
+      background: var(--gradient-blue); color: #ffffff; border-color: var(--accent-dark); 
+      box-shadow: 0 0 25px var(--accent-glow); transform: translateX(10px);
+    }
+    .quiz-option.wrong-highlight { 
+      background: var(--surface-soft); color: var(--accent); border-color: var(--accent); 
+      text-decoration: line-through; opacity: 0.85;
+    }
+    .quiz-feedback { 
+      margin-top: 25px; padding: 20px; border-radius: 10px; text-align: center; 
+      font-weight: 900; letter-spacing: 1px; font-size: 1.15rem;
+      animation: pulse 0.5s ease-out;
+    }
+    @keyframes pulse { 0% { transform: scale(0.93); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+    
+    .stars-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 30px; margin: 40px 0; }
+    .star-card {
+      background: var(--card-bg); border-radius: 16px; border: 3px solid var(--border);
+      overflow: hidden; transition: 0.5s; position: relative;
+    }
+    .star-card:hover {
+      transform: translateY(-10px); border-color: var(--accent);
+      box-shadow: var(--shadow-lg);
+    }
+    .star-header {
+      background: var(--gradient-dark); padding: 28px; text-align: center;
+      border-bottom: 3px solid var(--accent); position: relative;
+    }
+    .star-photo {
+      width: 140px; height: 140px; border-radius: 50%; object-fit: cover;
+      margin: 0 auto 18px; display: block;
+      border: 4px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      transition: 0.5s;
+    }
+    .star-card:hover .star-photo {
+      transform: scale(1.1) rotate(3deg);
+      border-color: var(--accent);
+      box-shadow: 0 0 15px var(--accent-glow);
+    }
+    .star-name {
+      font-size: 1.8rem; font-weight: 900; color: var(--text); margin: 10px 0 6px;
+      font-family: 'Orbitron', sans-serif; letter-spacing: 2px;
+    }
+    .star-position {
+      color: var(--accent); font-weight: 800; text-transform: uppercase;
+      letter-spacing: 3px; font-size: 1rem;
+    }
+    .star-body { padding: 28px; }
+    .star-stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin: 20px 0; }
+    .stat-item {
+      text-align: center; padding: 14px; background: rgba(37,99,235,0.08);
+      border-radius: 8px; border-left: 4px solid var(--accent);
+    }
+    .stat-value {
+      font-size: 1.8rem; font-weight: 900; color: var(--accent); display: block;
+      font-family: 'Orbitron', sans-serif;
+    }
+    .stat-label {
+      font-size: 0.9rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 2px;
+    }
+    .star-bio { color: var(--text); line-height: 1.9; font-size: 1rem; margin-top: 16px; }
+    .star-quote {
+      margin-top: 20px; padding: 18px; background: rgba(37,99,235,0.1);
+      border-left: 5px solid var(--accent); border-radius: 0 8px 8px 0;
+      font-style: italic; color: var(--text); position: relative;
+    }
+    .star-quote::before {
+      content: ''; font-size: 4rem; position: absolute; top: -15px; left: 12px;
+      color: var(--accent); opacity: 0.5; font-family: Georgia, serif;
+    }
+    
+    .club-tabs { display: flex; gap: 10px; margin: 30px 0 40px; flex-wrap: wrap; justify-content: center; }
+    .club-tab {
+      padding: 14px 30px; background: var(--surface); border: 3px solid var(--border);
+      border-radius: 10px; cursor: pointer; font-weight: 800; transition: 0.4s;
+      text-transform: uppercase; letter-spacing: 2px; font-size: 14px;
+    }
+    .club-tab:hover, .club-tab.active {
+      background: var(--gradient-blue); border-color: var(--accent-dark); color: #ffffff;
+      transform: translateY(-3px); box-shadow: 0 10px 25px var(--accent-glow);
+    }
+    .tab-content { display: none; animation: fadeIn 0.5s ease-out; }
+    .tab-content.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+    
+    footer { 
+      text-align: center; padding: 45px 30px; color: var(--text-muted); 
+      border-top: 4px solid var(--accent); margin-top: 80px; background: var(--surface-soft); 
+      letter-spacing: 2px; position: relative; z-index: 10; font-weight: 700;
+    }
+    footer::before {
+      content: ''; position: absolute; top: -22px; left: 50%; transform: translateX(-50%);
+      background: var(--gradient-blue); width: 55px; height: 55px; border-radius: 50%;
+      box-shadow: 0 0 20px var(--accent-glow); border: 4px solid var(--bg);
+    }
+    
+    @media (max-width: 768px) {
+      .compare-container { flex-direction: column; }
+      .slider-slide h3 { font-size: 1.9rem; }
+      .team-photo { max-height: none; height: auto; }
+      .stadium-info-panel { flex-direction: column; }
+      .stadium-detail-img img { max-height: 180px; }
+      .nav-link { font-size: 12px; padding: 12px 18px; letter-spacing: 1px; }
+      .info-grid { gap: 20px; padding: 25px; }
+      .info-chip { min-width: 120px; padding: 16px; }
+      .info-chip strong { font-size: 2.2rem; }
+      .club-bio { padding: 28px; }
+      .club-bio h3 { font-size: 1.9rem; }
+      .star-stats { grid-template-columns: 1fr; }
+      .club-tabs { gap: 8px; }
+      .club-tab { padding: 12px 20px; font-size: 13px; }
+      .star-photo { width: 120px; height: 120px; }
+    }
+    
+    .fade-in-up { animation: fadeInUp 0.7s ease-out forwards; opacity: 0; }
+    @keyframes fadeInUp { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: translateY(0); } }
+    .fade-in-up:nth-child(1) { animation-delay: 0.1s; }
+    .fade-in-up:nth-child(2) { animation-delay: 0.2s; }
+    .fade-in-up:nth-child(3) { animation-delay: 0.3s; }
+    .fade-in-up:nth-child(4) { animation-delay: 0.4s; }
+    .fade-in-up:nth-child(5) { animation-delay: 0.5s; }
+  </style>
+</head>
+<body>
+  <div class="football-particles" id="particles"></div>
+  <div class="pitch-lines"></div>
+  
+  <script>
+    (function() {
+      const particlesContainer = document.getElementById('particles');
+      for (let i = 0; i < 30; i++) {
+        const particle = document.createElement('div');
+        particle.className = 'particle';
+        particle.style.left = Math.random() * 100 + '%';
+        particle.style.animationDelay = Math.random() * 30 + 's';
+        particle.style.animationDuration = (25 + Math.random() * 25) + 's';
+        particlesContainer.appendChild(particle);
+      }
+
+      const clubsData = {
+        real: {
+          name: 'Реал Мадрид',
+          emblem: 'https://upload.wikimedia.org/wikipedia/ru/thumb/8/8a/FC_Real_Madrid_Logo.svg/500px-FC_Real_Madrid_Logo.svg.png',
+          lch: 14, trophies: 99, founded: 1902, stadium: 'Сантьяго Бернабеу',
+          photo: 'https://www.fichajes.net/sites/default/files/styles/epsa_detail_thumbail/public/2025-09/futbolista-real-madrid-debe-dar-paso-frente.jpg',
+          photoFallback: 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/0c/Real_Madrid_team_2023.jpg/1200px-Real_Madrid_team_2023.jpg',
+          history: `<h3>История основания и становления</h3>
+          <p>Клуб был основан 6 марта 1902 года братьями Хуаном и Карлосом Падрос под названием «Мадридский футбольный клуб». Первые матчи команда проводила на поле «Кампо де ла Эстрелья». В 1920 году король Испании Альфонсо XIII даровал клубу почетный титул «Real» (Королевский), что навсегда изменило статус и имидж команды.</p>
+          <h3>Золотая эра 1950-х</h3>
+          <p>Настоящий расцвет начался в 1950-х годах под руководством президента Сантьяго Бернабеу. Именно он инициировал создание Кубка европейских чемпионов в 1955 году. «Реал» выиграл первые пять розыгрышей подряд (1956-1960), установив рекорд, который не побит до сих пор. Легендарный Альфредо Ди Стефано стал архитектором этих побед, забив в финалах 1956, 1957, 1959 и 1960 годов.</p>
+          <h3>Эпоха «Кинты дель Буйтре» и «Галактикос»</h3>
+          <p>В 1980-х появилась знаменитая «Кинта дель Буйтре» — поколение испанских воспитанников во главе с Эмилио Бутрагеньо, Маноло Санчисом, Мичелом. В 2000-х эпоха «Галактикос» привела в клуб Зидана, Фигу, Роналдо, Бекхэма, создав команду мирового уровня.</p>
+          <h3>Современные достижения</h3>
+          <p>В 21 веке «Реал» продолжает доминировать в Европе. Под руководством Зинедина Зидана команда выиграла три Лиги чемпионов подряд (2016-2018). Карло Анчелотти привел клуб к 14-му трофею ЛЧ в 2022 и 2024 годах.</p>
+          <h3>Ключевые достижения</h3>
+          <p>14 Кубков Лиги чемпионов (рекорд), 35 титулов чемпиона Испании, 20 Кубков Испании, 5 Клубных чемпионатов мира, 2 Кубка УЕФА. «Реал» — единственный клуб, ни разу не вылетавший из высшего дивизиона Испании за всю историю.</p>`,
+          philosophy: `<h3>Философия победителей</h3>
+          <p>«Реал Мадрид» известен своей уникальной победной ментальностью — «Hasta el final» («До самого конца»). Клуб всегда стремится к атаке, но при этом обладает невероятной психологической устойчивостью в решающие моменты матчей.</p>
+          <h3>Тактическая эволюция</h3>
+          <p>Тактически команда сочетает быстрый переход из обороны в атаку, индивидуальные качества звёзд и дисциплину в защите. В эпоху Анчелотти «Реал» часто играет в гибкой схеме 4-3-3 или 4-4-2, делая ставку на контратаки через Винисиуса и Родриго.</p>
+          <h3>Академия «Ла Фабрика»</h3>
+          <p>Академия «Ла Фабрика» — одна из лучших в мире. Она воспитала Икера Касильяса, Рауля, Гути, Альваро Морату, Дани Карвахаля. Клуб инвестирует в скаутинг по всему миру, находя таланты вроде Винисиуса Жуниора, Эдуардо Камавинги и Арда Гюлера.</p>
+          <h3>Глобальное влияние</h3>
+          <p>«Реал» — самый ценный футбольный бренд в мире по версии Forbes. Клуб имеет более 450 миллионов болельщиков по всему миру и ведёт активную социальную деятельность через фонд «Реал Мадрид».</p>`,
+          stars: [
+            { name: 'Винисиус Жуниор', position: 'Левый вингер', photo: 'https://img.sport.ru/images/players/2024/05/15/vinicius-junior-real-madrid.jpg', stats: { goals: '65+', assists: '45+', apps: '220+' }, bio: 'Бразильский вингер присоединился к «Реалу» в 2018 году в возрасте 18 лет. После адаптации стал одним из самых опасных нападающих Европы. Обладает невероятной скоростью, дриблингом и умением принимать решения в финальной трети. Ключевой игрок в победах в ЛЧ 2022 и 2024. Забил победный гол в финале ЛЧ 2024 против «Боруссии Дортмунд».', quote: 'Я играю для болельщиков «Реала». Каждый матч — это возможность написать новую страницу в истории клуба.' },
+            { name: 'Джуд Беллингем', position: 'Центральный полузащитник', photo: 'https://img.sport.ru/images/players/2024/06/20/jude-bellingham-real-madrid.jpg', stats: { goals: '25+', assists: '15+', apps: '50+' }, bio: 'Английский вундеркинд перешёл в «Реал» летом 2023 года из «Боруссии Д». Несмотря на молодой возраст, уже стал лидером команды. Уникальное сочетание физической мощи, техники и футбольного интеллекта. Забил решающие голы в «Эль Класико» и в плей-офф ЛЧ. В первом сезоне забил 23 гола во всех турнирах.', quote: 'Носить футболку «Реала» — это честь. Я здесь, чтобы выигрывать трофеи и войти в историю.' },
+            { name: 'Тибо Куртуа', position: 'Вратарь', photo: 'https://img.sport.ru/images/players/2024/04/10/thibaut-courtois-real-madrid.jpg', stats: { cleanSheets: '120+', saves: '800+', apps: '200+' }, bio: 'Бельгийский вратарь — один из лучших в мире на своей позиции. Присоединился к «Реалу» в 2018 году. Обладает феноменальной реакцией, игрой на выходах и хладнокровием в пенальти. Герой финала ЛЧ 2022, где совершил 9 сейвов против «Ливерпуля». Обладатель «Золотой перчатки» чемпионата мира 2018.', quote: 'Вратарь должен быть уверенным даже после ошибки. В «Реале» нет места сомнениям.' }
+          ],
+          matches: [
+            { opponent: "Боруссия Дортмунд", score: "2:0", tournament: "Финал ЛЧ 2024" },
+            { opponent: "Манчестер Сити", score: "3:3 (4:3 пен)", tournament: "ЛЧ 1/4 финала" },
+            { opponent: "Барселона", score: "3:2", tournament: "Ла Лига" }
+          ]
+        },
+        barca: {
+          name: 'Барселона',
+          emblem: 'https://i.ebayimg.com/images/g/460AAeSw18VoSLHy/s-l1600.jpg',
+          lch: 5, trophies: 92, founded: 1899, stadium: 'Камп Ноу',
+          photo: 'https://www.barcamania.com/sites/default/files/2025/jule-2025/24.07/28.07/_MGA8564.jpg',
+          photoFallback: 'https://upload.wikimedia.org/wikipedia/commons/thumb/4/49/FC_Barcelona_2023-24.jpg/1200px-FC_Barcelona_2023-24.jpg',
+          history: `<h3>Основание и каталонская идентичность</h3>
+          <p>«Барселона» основана 29 ноября 1899 года швейцарским футболистом Хуаном Гампером. С самого начала клуб стал символом каталонской идентичности и сопротивления. Девиз «Més que un club» («Больше, чем клуб») был официально принят в 1968 году и отражает глубокую связь команды с культурой и политикой Каталонии.</p>
+          <h3>Эра Кройфа и «Дрим Тим»</h3>
+          <p>Золотая эра «Барсы» началась с приходом Йохана Кройфа в качестве игрока, а затем тренера. Именно Кройф внедрил философию «тики-така» и создал «Дрим Тим», выигравший первый Кубок чемпионов в 1992 году. Команда того периода с Ромарио, Стоичковым, Коуманом и Гвардиолой изменила представление о футболе.</p>
+          <h3>Эпоха Гвардиолы и Месси</h3>
+          <p>Эра Пепа Гвардиолы (2008-2012) стала апогеем: 6 трофеев за календарный год, доминирование в Испании и Европе, рождение легенды Лионеля Месси. Академия «Ла Масия» подарила миру Хави, Иньесту, Месси, Пуйоля, Бускетса.</p>
+          <h3>Современный период</h3>
+          <p>После ухода Месси в 2021 году клуб пережил финансовый кризис, но продолжает развиваться. Проект «Эспай Барса» модернизирует «Камп Ноу» и инфраструктуру. Молодые таланты вроде Ламина Ямаля и Педри символизируют новое поколение.</p>
+          <h3>Ключевые достижения</h3>
+          <p>5 Кубков Лиги чемпионов, 27 титулов чемпиона Испании, 31 Кубок Испании, 3 Клубных чемпионата мира. «Барселона» — один из трёх клубов, никогда не вылетавших из Ла Лиги.</p>`,
+          philosophy: `<h3>Философия контроля и развития</h3>
+          <p>Философия «Барселоны» строится на контроле мяча, позиционной игре и развитии молодых талантов. Принцип «мяч — лучший защитник» лежит в основе стиля клуба.</p>
+          <h3>Тактическая система</h3>
+          <p>Тактически команда предпочитает схему 4-3-3 с акцентом на короткие передачи, движение без мяча и высокое давление после потери. Даже в эпоху финансовых трудностей «Барса» остаётся верна своей идентичности.</p>
+          <h3>Академия «Ла Масия»</h3>
+          <p>«Ла Масия» — не просто академия, а фабрика футбольной культуры. Воспитанники не только техничны, но и понимают философию клуба с детства. Это обеспечивает преемственность поколений и уникальную химию на поле.</p>
+          <h3>Социальная ответственность</h3>
+          <p>Клуб активно участвует в социальных проектах через фонд «Барса». Уникальная модель владения — клуб принадлежит более 140 000 членам (socios), которые избирают президента и влияют на стратегию развития.</p>`,
+          stars: [
+            { name: 'Ламин Ямаль', position: 'Правый вингер', photo: 'https://img.sport.ru/images/players/2024/07/12/lamine-yamal-barcelona.jpg', stats: { goals: '12+', assists: '18+', apps: '60+' }, bio: 'Самый молодой дебютант и автор гола в истории «Барселоны». В 16 лет уже стал основным игроком команды. Обладает невероятным дриблингом, видением поля и хладнокровием не по годам. Символ нового поколения «Барсы». В 17 лет стал самым молодым игроком на Евро и забил на турнире.', quote: 'Я вырос, мечтая играть за «Барсу». Теперь я здесь, чтобы писать историю.' },
+            { name: 'Педри', position: 'Центральный полузащитник', photo: 'https://img.sport.ru/images/players/2024/05/22/pedri-barcelona.jpg', stats: { goals: '20+', assists: '25+', apps: '150+' }, bio: 'Испанский плеймейкер, воспитанник «Ла Масии». Присоединился к основе в 2020 году и сразу стал ключевым игроком. Обладает феноменальным контролем мяча, пасом и футбольным интеллектом. Золотой мальчик Европы 2021 года. Победитель Евро-2024 в составе сборной Испании.', quote: 'Играть за «Барсу» — это ответственность. Мы должны всегда стремиться к совершенству.' },
+            { name: 'Рональд Араухо', position: 'Центральный защитник', photo: 'https://img.sport.ru/images/players/2024/06/05/ronald-araujo-barcelona.jpg', stats: { goals: '10+', cleanSheets: '45+', apps: '120+' }, bio: 'Уругвайский защитник — лидер обороны «Барселоны». Присоединился в 2018 году, прошёл путь от резерва до капитана. Обладает физической мощью, скоростью и умением читать игру. Один из лучших защитников мира в единоборствах. Ключевой игрок в обороне сборной Уругвая.', quote: 'Защита начинается с сердца. Я отдаю всё за этот клуб и этих болельщиков.' }
+          ],
+          matches: [
+            { opponent: "Реал Мадрид", score: "2:3", tournament: "Ла Лига" },
+            { opponent: "ПСЖ", score: "1:4", tournament: "ЛЧ 1/4 финала" },
+            { opponent: "Атлетико", score: "3:0", tournament: "Ла Лига" }
+          ]
+        },
+        city: {
+          name: 'Манчестер Сити',
+          emblem: 'https://upload.wikimedia.org/wikipedia/en/e/eb/Manchester_City_FC_badge.svg',
+          lch: 1, trophies: 38, founded: 1880, stadium: 'Этихад',
+          photo: 'https://cdn.vox-cdn.com/uploads/chorus_image/image/72495210/1495893246.0.jpg',
+          photoFallback: 'https://pressball.by/wp-content/uploads/entities/stories/2024/09/50817sostav-manchester-siti-sezon-2023-2024.jpg',
+          history: `<h3>От рабочего клуба до мирового гегемона</h3>
+          <p>«Манчестер Сити» основан в 1880 году как «Сент-Маркс (Уэст Гортон)». Клуб пережил множество взлётов и падений, включая финансовые трудности и вылеты во второй дивизион. Долгое время команда находилась в тени соседей из «Манчестер Юнайтед».</p>
+          <h3>Переломный момент 2008 года</h3>
+          <p>Переломный момент наступил в 2008 году, когда клуб был приобретён шейхом Мансуром из Абу-Даби. Инвестиции позволили привлечь топ-игроков и тренеров. Приход Роберто Манчини, а затем Мануэля Пеллегрини заложил фундамент успеха.</p>
+          <h3>Эра Пепа Гвардиолы</h3>
+          <p>Приход Пепа Гвардиолы в 2016 году ознаменовал начало эпохи доминирования. Под его руководством «Сити» установил рекорды АПЛ по очкам (100 в 2017/18), голам (106) и победам подряд (18).</p>
+          <h3>Исторический требл 2023</h3>
+          <p>В 2023 году «Сити» оформил исторический требл: Премьер-лига, Кубок Англии и Лига чемпионов. Это стало кульминацией проекта, сочетающего финансовую мощь, тактическую инновационность и развитие талантов.</p>
+          <h3>Ключевые достижения</h3>
+          <p>1 Кубок Лиги чемпионов, 8 титулов чемпиона Англии, 7 Кубков Англии, 8 Кубков лиги. «Сити» установил рекорд АПЛ по количеству очков за сезон (100 в 2017/18).</p>`,
+          philosophy: `<h3>Позиционная игра как искусство</h3>
+          <p>Под руководством Пепа Гвардиолы «Манчестер Сити» стал эталоном позиционной игры. Философия основана на контроле мяча, создании численного превосходства в каждой зоне и постоянном давлении на соперника.</p>
+          <h3>Тактическая гибкость</h3>
+          <p>Тактически команда использует гибкую схему, часто трансформирующуюся из 4-3-3 в 3-2-5 при атаке. Ключевые элементы: инвертированные фулбэки, ложная девятка, высокое давление после потери.</p>
+          <h3>Инвестиции в развитие</h3>
+          <p>Клуб инвестирует не только в звёзд, но и в аналитику, медицину, развитие молодёжи. Академия «Сити» производит таких игроков, как Фил Фоден и Рико Льюис, обеспечивая преемственность.</p>
+          <h3>Глобальная сеть клубов</h3>
+          <p>«Сити» входит в группу City Football Group, владеющую клубами по всему миру. Это позволяет обмениваться опытом, находить таланты и развивать бренд на глобальном уровне.</p>`,
+          stars: [
+            { name: 'Эрлинг Холанн', position: 'Нападающий', photo: 'https://img.sport.ru/images/players/2024/06/18/erling-haaland-manchester-city.jpg', stats: { goals: '90+', assists: '15+', apps: '100+' }, bio: 'Норвежский феномен присоединился к «Сити» в 2022 году. В первом же сезоне установил рекорд АПЛ по голам (36). Обладает уникальным сочетанием скорости, мощи и хладнокровия перед воротами. Один из самых опасных нападающих в истории. Забил 52 гола в дебютном сезоне во всех турнирах.', quote: 'Я здесь, чтобы забивать и выигрывать трофеи. «Сити» — идеальное место для этого.' },
+            { name: 'Кевин Де Брёйне', position: 'Атакующий полузащитник', photo: 'https://img.sport.ru/images/players/2024/05/30/kevin-de-bruyne-manchester-city.jpg', stats: { goals: '100+', assists: '170+', apps: '350+' }, bio: 'Бельгийский плеймейкер — мозг «Манчестер Сити». Присоединился в 2015 году и стал одним из лучших полузащитников в истории АПЛ. Обладает феноменальным пасом, видением поля и ударом с обеих ног. Лидер по результативным передачам в истории клуба.', quote: 'Футбол — это командная игра. Моя задача — сделать партнёров лучше.' },
+            { name: 'Родри', position: 'Опорный полузащитник', photo: 'https://img.sport.ru/images/players/2024/06/25/rodri-manchester-city.jpg', stats: { goals: '25+', assists: '30+', apps: '250+' }, bio: 'Испанский хавбек — ключевой элемент тактической системы Гвардиолы. Присоединился в 2019 году. Обладает невероятным контролем мяча, пасом и умением читать игру. Победитель Евро-2024 и автор решающего гола в финале ЛЧ 2023. Обладатель «Золотого мяча» 2024.', quote: 'Моя роль — быть связующим звеном. Когда я на поле, команда играет увереннее.' }
+          ],
+          matches: [
+            { opponent: "Манчестер Юнайтед", score: "3:1", tournament: "Финал Кубка Англии" },
+            { opponent: "Реал Мадрид", score: "3:3 (3:4 пен)", tournament: "ЛЧ 1/4 финала" },
+            { opponent: "Арсенал", score: "0:0", tournament: "АПЛ" }
+          ]
+        },
+        bayern: {
+          name: 'Бавария',
+          emblem: 'https://i.pinimg.com/originals/7e/a5/7b/7ea57b09446e39236c9bd2698a7049c6.png',
+          lch: 6, trophies: 85, founded: 1900, stadium: 'Альянц Арена',
+          photo: 'https://cdn.vox-cdn.com/uploads/chorus_image/image/72449093/1462774291.0.jpg',
+          photoFallback: 'https://avatars.mds.yandex.net/i?id=f9bf57343ab73325c45e6c2de8e93f32_l-4592904-images-thumbs&n=13',
+          history: `<h3>Основание и ранние годы</h3>
+          <p>«Бавария» основана 27 февраля 1900 года группой футболистов во главе с Францем Джоном. Клуб быстро стал одним из лидеров немецкого футбола, выиграв первый чемпионат Германии в 1932 году.</p>
+          <h3>Золотая эра 1970-х</h3>
+          <p>Золотая эра 1970-х под руководством Удо Латтека и с такими звёздами, как Франц Беккенбауэр, Герд Мюллер и Зепп Майер, принесла три Кубка чемпионов подряд (1974-1976). Это был первый немецкий клуб, добившийся такого успеха.</p>
+          <h3>Эпоха доминирования в Бундеслиге</h3>
+          <p>В 2010-х «Бавария» под руководством Юппа Хайнкеса и Пепа Гвардиолы доминировала в Бундеслиге и выиграла требл в 2013 году. В 2020 году команда под руководством Ханс-Дитера Флика повторила это достижение, выиграв Лигу чемпионов с рекордными 11 победами в 11 матчах.</p>
+          <h3>Современный период</h3>
+          <p>Сегодня «Бавария» продолжает быть флагманом немецкого футбола. Клуб инвестирует в молодых талантов и поддерживает баланс между опытом и молодостью в составе.</p>
+          <h3>Ключевые достижения</h3>
+          <p>6 Кубков Лиги чемпионов, 33 титула чемпиона Германии (рекорд), 20 Кубков Германии, 2 Клубных чемпионата мира. «Бавария» — самый титулованный клуб Германии.</p>`,
+          philosophy: `<h3>Немецкая эффективность и техническое мастерство</h3>
+          <p>«Бавария» известна своей победной ментальностью и стремлением к доминированию. Клуб сочетает немецкую дисциплину с технической изысканностью.</p>
+          <h3>Тактическая адаптивность</h3>
+          <p>Тактически команда предпочитает высокий прессинг, быстрый переход в атаку и использование флангов. В эпоху Томаса Тухеля «Бавария» адаптирует гибкие схемы, часто используя 4-2-3-1 или 3-4-3.</p>
+          <h3>Развитие талантов</h3>
+          <p>Академия «Баварии» воспитала таких игроков, как Томас Мюллер, Филипп Лам, Бастиан Швайнштайгер. Клуб активно инвестирует в скаутинг по всему миру, находя таланты вроде Джамала Мусиалы и Альфонсо Дэвиса.</p>
+          <h3>Финансовая стабильность</h3>
+          <p>«Бавария» — один из немногих клубов Европы, который работает без долгов. Уникальная модель владения (50+1) гарантирует, что клуб остаётся в руках болельщиков.</p>`,
+          stars: [
+            { name: 'Джамал Мусиала', position: 'Атакующий полузащитник', photo: 'https://img.sport.ru/images/players/2024/07/08/jamal-musiala-bayern-munich.jpg', stats: { goals: '40+', assists: '30+', apps: '150+' }, bio: 'Немецко-английский вундеркинд — один из самых талантливых игроков своего поколения. Присоединился к «Баварии» в 2019 году. Обладает невероятным дриблингом, видением поля и хладнокровием. Уже стал ключевым игроком сборной Германии. Победитель Евро-2024.', quote: 'Я играю с улыбкой. Футбол — это радость, и я хочу делиться ею с болельщиками «Баварии».' },
+            { name: 'Гарри Кейн', position: 'Нападающий', photo: 'https://img.sport.ru/images/players/2024/06/12/harry-kane-bayern-munich.jpg', stats: { goals: '45+', assists: '15+', apps: '50+' }, bio: 'Английский бомбардир присоединился к «Баварии» в 2023 году. Уже в первом сезоне стал лучшим бомбардиром Бундеслиги. Обладает феноменальным ударом с обеих ног, игрой головой и умением создавать моменты для партнёров. Один из лучших нападающих мира.', quote: 'Я пришёл в «Баварию», чтобы выигрывать трофеи. Это клуб с победной ДНК.' },
+            { name: 'Йозуа Киммих', position: 'Опорный полузащитник / Правый защитник', photo: 'https://img.sport.ru/images/players/2024/05/18/joshua-kimmich-bayern-munich.jpg', stats: { goals: '30+', assists: '80+', apps: '350+' }, bio: 'Немецкий универсал — лидер «Баварии» на поле. Присоединился в 2015 году. Обладает невероятной выносливостью, пасом и тактическим интеллектом. Может играть на любой позиции в полузащите и защите. Капитан сборной Германии.', quote: 'Каждый матч — это война. Я отдаю всё, чтобы «Бавария» побеждала.' }
+          ],
+          matches: [
+            { opponent: "Боруссия Дортмунд", score: "4:0", tournament: "Бундеслига" },
+            { opponent: "Реал Мадрид", score: "1:2", tournament: "ЛЧ 1/2 финала" },
+            { opponent: "Байер", score: "2:1", tournament: "Бундеслига" }
+          ]
+        },
+        liverpool: {
+          name: 'Ливерпуль',
+          emblem: 'https://upload.wikimedia.org/wikipedia/en/0/0c/Liverpool_FC.svg',
+          lch: 6, trophies: 68, founded: 1892, stadium: 'Энфилд',
+          photo: 'https://cdn.vox-cdn.com/uploads/chorus_image/image/72491485/1440273828.0.jpg',
+          photoFallback: 'https://avatars.mds.yandex.net/i?id=6a720ed8b006c4c624f3400ffa61086f_l-7755895-images-thumbs&n=13',
+          history: `<h3>Основание и ранняя история</h3>
+          <p>«Ливерпуль» основан 3 июня 1892 года после спора между руководством «Эвертона» и арендодателем стадиона «Энфилд». Клуб быстро стал одним из лидеров английского футбола, выиграв первый титул чемпиона в 1901 году.</p>
+          <h3>Эра Шенкли и Пейсли</h3>
+          <p>Золотая эра под руководством Билла Шенкли и Боба Пейсли (1960-1980-е) принесла 4 Кубка чемпионов, 11 титулов чемпиона Англии и множество других трофеев. Легенды той эпохи — Кенни Далглиш, Иан Раш, Грэм Сунесс.</p>
+          <h3>«Чудо в Стамбуле»</h3>
+          <p>В 2005 году «Ливерпуль» совершил «Чудо в Стамбуле», отыгравшись с 0:3 в финале ЛЧ против «Милана». Этот матч вошёл в историю как один из величайших камбэков в футболе.</p>
+          <h3>Эпоха Клоппа</h3>
+          <p>В 2019 году под руководством Юргена Клоппа команда выиграла шестой Кубок чемпионов, а в 2020 — первый за 30 лет титул чемпиона Англии. Стиль «гегенпрессинга» Клоппа стал визитной карточкой клуба.</p>
+          <h3>Ключевые достижения</h3>
+          <p>6 Кубков Лиги чемпионов, 19 титулов чемпиона Англии, 8 Кубков Англии, 10 Кубков лиги. «Ливерпуль» — один из самых популярных клубов мира с фан-базами на всех континентах.</p>`,
+          philosophy: `<h3>Дух и преданность</h3>
+          <p>«Ливерпуль» известен своей победной ментальностью и невероятной поддержкой болельщиков. Девиз «You'll Never Walk Alone» отражает дух клуба.</p>
+          <h3>Тактика высокого прессинга</h3>
+          <p>Под руководством Юргена Клоппа команда внедрила стиль «гегенпрессинга» — высокое давление сразу после потери мяча. Тактически используется схема 4-3-3 с акцентом на быстрые фланговые атаки и агрессивный прессинг.</p>
+          <h3>Культура клуба</h3>
+          <p>Клуб ценит характер и преданность. Многие игроки становятся легендами благодаря не только мастерству, но и самоотдаче. Академия «Ливерпуля» воспитала Стивена Джеррарда, Джейми Каррагера, Трента Александера-Арнольда.</p>
+          <h3>Сообщество болельщиков</h3>
+          <p>«Энфилд» известен своей атмосферой. Трибуна «The Kop» и гимн «You'll Never Walk Alone» создают уникальную связь между командой и фанатами.</p>`,
+          stars: [
+            { name: 'Мохамед Салах', position: 'Правый вингер', photo: 'https://img.sport.ru/images/players/2024/06/28/mohamed-salah-liverpool.jpg', stats: { goals: '200+', assists: '90+', apps: '300+' }, bio: 'Египетский фараон — один из лучших нападающих в истории «Ливерпуля». Присоединился в 2017 году. Обладает феноменальной скоростью, дриблингом и хладнокровием перед воротами. Лучший бомбардир клуба в АПЛ и обладатель множества индивидуальных наград.', quote: 'Я играю для болельщиков «Ливерпуля». Их поддержка даёт мне крылья.' },
+            { name: 'Вирджил ван Дейк', position: 'Центральный защитник', photo: 'https://img.sport.ru/images/players/2024/05/15/virgil-van-dijk-liverpool.jpg', stats: { goals: '25+', cleanSheets: '120+', apps: '250+' }, bio: 'Нидерландский защитник — лидер обороны «Ливерпуля». Присоединился в 2018 году и сразу изменил уровень команды. Обладает физической мощью, скоростью, игрой головой и лидерскими качествами. Победитель Лиги чемпионов и чемпион Европы.', quote: 'Защита — это командная работа. Когда мы играем как одно целое, нас невозможно остановить.' },
+            { name: 'Трент Александер-Арнольд', position: 'Правый защитник', photo: 'https://img.sport.ru/images/players/2024/06/10/trent-alexander-arnold-liverpool.jpg', stats: { goals: '20+', assists: '70+', apps: '280+' }, bio: 'Воспитанник «Ливерпуля» — один из лучших атакующих защитников в мире. Присоединился к основе в 2016 году. Обладает феноменальным пасом, стандартами и видением поля. Рекордсмен по результативным передачам среди защитников в истории АПЛ.', quote: 'Я вырос, мечтая играть за «Ливерпуль». Теперь я здесь, чтобы писать историю.' }
+          ],
+          matches: [
+            { opponent: "Эвертон", score: "2:0", tournament: "Мерсисайдское дерби" },
+            { opponent: "Аталанта", score: "0:3", tournament: "Лига Европы" },
+            { opponent: "Манчестер Сити", score: "1:1", tournament: "АПЛ" }
+          ]
+        },
+        psg: {
+          name: 'ПСЖ',
+          emblem: 'https://upload.wikimedia.org/wikipedia/en/a/a7/Paris_Saint-Germain_F.C..svg',
+          lch: 0, trophies: 51, founded: 1970, stadium: 'Парк де Пренс',
+          photo: 'https://cdn.vox-cdn.com/uploads/chorus_image/image/72423061/1460116803.0.jpg',
+          photoFallback: 'https://www.euro-football.ru/images/gallery/eab88169fc1c4dd467be3cb1b8eb85b96b6b8c05.jpg',
+          history: `<h3>Создание и ранние годы</h3>
+          <p>«Пари Сен-Жермен» создан 12 августа 1970 года в результате слияния «Парижа» и «Стад Сен-Жермен». Клуб быстро стал одним из лидеров французского футбола, выиграв первый титул чемпиона в 1986 году.</p>
+          <h3>Эра современных амбиций</h3>
+          <p>Эра современного «ПСЖ» началась в 2011 году с приходом катарских инвесторов из Qatar Sports Investments. Инвестиции позволили привлечь таких звёзд, как Златан Ибрагимович, Неймар, Килиан Мбаппе, Лионель Месси.</p>
+          <h3>Доминирование во Франции</h3>
+          <p>Несмотря на доминирование во Франции (11 титулов Лиги 1 с 2013 года), клуб пока не выиграл Лигу чемпионов. Финал 2020 года против «Баварии» стал ближайшим приближением к европейскому триумфу.</p>
+          <h3>Развитие молодёжи</h3>
+          <p>Клуб активно инвестирует в развитие молодых талантов. Академия «ПСЖ» воспитала Килиана Мбаппе, Преснеля Кимпембе, Варрена Заир-Эмери.</p>
+          <h3>Ключевые достижения</h3>
+          <p>12 титулов чемпиона Франции, 14 Кубков Франции, 9 Кубков лиги, 11 Суперкубков Франции. «ПСЖ» — самый популярный клуб Франции с глобальной фан-базой.</p>`,
+          philosophy: `<h3>Звёздная политика и зрелищность</h3>
+          <p>«ПСЖ» известен своей звёздной политикой и стремлением к зрелищному футболу. Клуб сочетает французскую техническую школу с международными талантами.</p>
+          <h3>Тактическая эволюция</h3>
+          <p>Тактически команда предпочитает атакующий футбол с акцентом на индивидуальные качества звёзд. В эпоху Луиса Энрике «ПСЖ» использует гибкую схему 4-3-3 с быстрыми переходами и высоким прессингом.</p>
+          <h3>Академия и скаутинг</h3>
+          <p>Академия «ПСЖ» воспитала таких игроков, как Килиан Мбаппе, Преснель Кимпембе, Варрен Заир-Эмери. Клуб инвестирует в развитие молодых талантов наряду с привлечением мировых звёзд.</p>
+          <h3>Глобальный бренд</h3>
+          <p>«ПСЖ» активно развивает бренд за пределами Франции. Партнёрства с крупными компаниями и присутствие в социальных сетях делают клуб одним из самых узнаваемых в мире.</p>`,
+          stars: [
+            { name: 'Килиан Мбаппе', position: 'Нападающий', photo: 'https://img.sport.ru/images/players/2024/07/01/kylian-mbappe-psg.jpg', stats: { goals: '250+', assists: '100+', apps: '300+' }, bio: 'Французский феномен — воспитанник «ПСЖ» и лучший бомбардир в истории клуба. Обладает невероятной скоростью, дриблингом и хладнокровием. Чемпион мира 2018 года и один из самых дорогих футболистов в истории. Забил 44 гола в финале ЧМ 2022.', quote: 'Я родился, чтобы играть за «ПСЖ». Этот клуб — часть моей ДНК.' },
+            { name: 'Маркиньос', position: 'Центральный защитник / Капитан', photo: 'https://img.sport.ru/images/players/2024/05/25/marquinhos-psg.jpg', stats: { goals: '35+', cleanSheets: '150+', apps: '400+' }, bio: 'Бразильский защитник — лидер и капитан «ПСЖ». Присоединился в 2013 году и стал одним из самых преданных игроков клуба. Обладает физической мощью, скоростью и лидерскими качествами. Символ стабильности в эпоху перемен.', quote: 'Капитан — это не просто повязка. Это ответственность вести команду вперёд в трудные моменты.' },
+            { name: 'Усман Дембеле', position: 'Правый вингер', photo: 'https://img.sport.ru/images/players/2024/06/15/ousmane-dembele-psg.jpg', stats: { goals: '20+', assists: '25+', apps: '60+' }, bio: 'Французский вингер присоединился к «ПСЖ» в 2023 году. Обладает невероятной скоростью, дриблингом и умением создавать моменты. Ключевой игрок в атаке команды, способный решить исход матча в одиночку. Чемпион мира 2018 и 2022.', quote: 'Я здесь, чтобы приносить радость болельщикам и помогать команде выигрывать трофеи.' }
+          ],
+          matches: [
+            { opponent: "Монако", score: "3:1", tournament: "Лига 1" },
+            { opponent: "Барселона", score: "1:4", tournament: "ЛЧ 1/4 финала" },
+            { opponent: "Марсель", score: "2:0", tournament: "Лига 1" }
+          ]
+        }
+      };
+
+      const h2hDetailed = {
+        real_barca: { left: 51.2, right: 48.8, matches: 256, text: "Реал Мадрид имеет минимальное преимущество в «Эль Класико»: 101 победа Реала, 97 побед Барселоны, 58 ничьих." },
+        real_city: { left: 44, right: 56, matches: 12, text: "В 12 последних встречах «Манчестер Сити» побеждает чаще — 6 побед против 4 у Реала (2 ничьи)." },
+        real_bayern: { left: 49, right: 51, matches: 27, text: "В еврокубках «Реал» и «Бавария» встречались 27 раз. У Баварии 12 побед, у Реала 11, 4 ничьи." },
+        real_liverpool: { left: 53, right: 47, matches: 10, text: "Реал побеждал в 4 из последних 5 личных встреч, включая финалы ЛЧ 2018 и 2022." },
+        real_psg: { left: 46, right: 54, matches: 12, text: "ПСЖ выиграл 5 матчей, Реал — 4, три ничьи." },
+        barca_city: { left: 47, right: 53, matches: 8, text: "Из 8 матчей «Сити» выиграл 4, «Барса» — 3, одна ничья." },
+        barca_bayern: { left: 42, right: 58, matches: 14, text: "Бавария явно доминирует: 9 побед против 4 у Барселоны. Знаменитое 8:2 в 2020 году." },
+        barca_liverpool: { left: 48, right: 52, matches: 10, text: "Ливерпуль выиграл 4 матча, Барселона — 3, три ничьи. Камбэк 4:0 на «Энфилде» в 2019." },
+        barca_psg: { left: 49, right: 51, matches: 14, text: "ПСЖ и Барса провели 14 матчей: у Парижа 5 побед, у Барсы 5, 4 ничьи." },
+        city_bayern: { left: 47, right: 53, matches: 10, text: "Бавария чуть чаще побеждает (5 побед против 4 у Сити)." },
+        city_liverpool: { left: 42, right: 58, matches: 22, text: "Ливерпуль традиционно сильнее: 11 побед против 6 у Сити, 5 ничьих." },
+        city_psg: { left: 51, right: 49, matches: 8, text: "Равное противостояние: у Сити 3 победы, у ПСЖ 2, три ничьи." },
+        bayern_liverpool: { left: 48, right: 52, matches: 8, text: "Ливерпуль выиграл 3 матча, Бавария — 2, три ничьи." },
+        bayern_psg: { left: 53, right: 47, matches: 11, text: "Бавария выиграла 6 матчей, ПСЖ — 4. Финал ЛЧ 2020 остался за мюнхенцами." },
+        liverpool_psg: { left: 50, right: 50, matches: 4, text: "Всего 4 встречи: у каждой команды по 2 победы. Абсолютное равенство." }
+      };
+
+      const sliderSlides = [
+        { title: '1956', text: 'Первый Кубок европейских чемпионов выиграл «Реал Мадрид» (4:3 против «Реймса»). Начало эпохи доминирования «сливочных».' },
+        { title: '1998', text: 'Франция впервые выигрывает чемпионат мира на домашней земле. Зидан забивает два гола в финале против Бразилии (3:0).' },
+        { title: '1999', text: '«Манчестер Юнайтед» оформляет требл, победив в финале ЛЧ «Баварию» со счётом 2:1 в добавленное время.' },
+        { title: '2022', text: 'Лионель Месси выигрывает чемпионат мира в Катаре, став легендой. Аргентина побеждает Францию в серии пенальти.' },
+        { title: '2009', text: '«Барселона» Пепа Гвардиолы выигрывает 6 трофеев за год — уникальный секстет в истории футбола.' },
+        { title: '2016', text: '«Лестер Сити» сенсационно выигрывает АПЛ, начиная сезон с коэффициентом 5000:1.' }
+      ];
+
+      const newsItems = [
+        'Мбаппе официально перешёл в «Реал Мадрид» — начало новой эры в «Сантьяго Бернабеу».',
+        'АПЛ: «Манчестер Сити» выигрывает четвёртый титул подряд — рекорд лиги.',
+        'Лига чемпионов 2025: новый формат с 36 клубами и швейцарской системой.',
+        'Винисиус Жуниор признан лучшим игроком сезона в Ла Лиге.',
+        '«Барселона» представляет обновлённый «Камп Ноу» — вместимость 105 000 зрителей.'
+      ];
+
+      const timelineData = [
+        { year: '1904', text: 'Основание ФИФА' },
+        { year: '1955', text: 'Первый Кубок чемпионов (Реал Мадрид)' },
+        { year: '1992', text: 'Ребрендинг в Лигу чемпионов УЕФА' },
+        { year: '2003', text: 'Запуск сайта UEFA.com' },
+        { year: '2022', text: 'Чемпионат мира в Катаре (Аргентина)' },
+        { year: '2024', text: 'Новый формат Лиги чемпионов' }
+      ];
+
+      const quizBank = [
+        { text: "Кто выиграл чемпионат мира 2018?", options: ["Франция", "Хорватия", "Бельгия", "Англия"], correct: 0 },
+        { text: "Кто получил Золотой мяч 2023?", options: ["Лионель Месси", "Эрлинг Холанн", "Килиан Мбаппе", "Кевин Де Брёйне"], correct: 0 },
+        { text: "Какой клуб выиграл первую Лигу чемпионов 1956?", options: ["Реал Мадрид", "Милан", "Бавария", "Аякс"], correct: 0 },
+        { text: "Кто забил знаменитый гол 'Рука Бога'?", options: ["Диего Марадона", "Пеле", "Лионель Месси", "Роналдо"], correct: 0 },
+        { text: "Какой стадион вмещает более 99 000 зрителей?", options: ["Камп Ноу", "Уэмбли", "Сантьяго Бернабеу", "Альянц Арена"], correct: 0 },
+        { text: "Сколько раз «Реал Мадрид» выигрывал Лигу чемпионов?", options: ["12", "13", "14", "15"], correct: 2 },
+        { text: "Кто является лучшим бомбардиром в истории «Барселоны»?", options: ["Самуэль Это'О", "Лионель Месси", "Луис Суарес", "Роналдиньо"], correct: 1 }
+      ];
+
+      const stadiumsFull = [
+        { name: "Камп Ноу, Барселона", img: "https://pressball.by/wp-content/uploads/entities/stories/2024/07/67127photo_2024-07-22_18-44-13.jpg", details: "Крупнейший стадион Европы — 99 354 места. Открыт в 1957 году. Дом ФК «Барселона». После реконструкции «Эспай Барса» вместимость увеличится до 105 000." },
+        { name: "Сантьяго Бернабеу, Мадрид", img: "https://avatars.mds.yandex.net/i?id=8dbcc221bcf909f68bb05bcdb79448ad_l-4234782-images-thumbs&n=13", details: "Вместимость 81 044 зрителя. После реконструкции 2019–2024 — раздвижная крыша, 360° видеоэкран, элитные зоны. Один из самых технологичных стадионов мира." },
+        { name: "Энфилд, Ливерпуль", img: "https://avatars.mds.yandex.net/i?id=9758cc935cbf1aeded72d0e0225d2f9e_l-4012690-images-thumbs&n=13", details: "Легендарная арена с 1884 года. Трибуна «The Kop» и гимн 'You'll Never Walk Alone'. Вместимость 61 000. Атмосфера, которая вдохновляет команду на подвиги." },
+        { name: "Альянц Арена, Мюнхен", img: "https://avatars.mds.yandex.net/i?id=125558a2f9b5a369ffa42cf9ddde7bd8_l-16116737-images-thumbs&n=13", details: "75 000 мест. Уникальная светящаяся оболочка меняет цвет в зависимости от команды. Открыта в 2005 году. Символ современной футбольной архитектуры." }
+      ];
+
+      // ============ DOM ============
+      const body = document.body;
+      const app = document.createDocumentFragment();
+
+      const nav = document.createElement('nav');
+      nav.id = 'main-nav';
+      const navItems = [
+        { page: 'home', text: 'ГЛАВНАЯ' },
+        { page: 'real', text: 'РЕАЛ' },
+        { page: 'barca', text: 'БАРСА' },
+        { page: 'city', text: 'СИТИ' },
+        { page: 'bayern', text: 'БАВАРИЯ' },
+        { page: 'liverpool', text: 'ЛИВЕРПУЛЬ' },
+        { page: 'psg', text: 'ПСЖ' }
+      ];
+      navItems.forEach((item, i) => {
+        const link = document.createElement('a');
+        link.href = '#';
+        link.className = 'nav-link' + (i === 0 ? ' active' : '');
+        link.dataset.page = item.page;
+        link.textContent = item.text;
+        nav.appendChild(link);
+      });
+      app.appendChild(nav);
+
+      const mainContainer = document.createElement('div');
+      mainContainer.id = 'main-container';
+
+      // ============ HOME ============
+      const homePage = document.createElement('section');
+      homePage.id = 'home';
+      homePage.className = 'page active';
+
+      const heroDiv = document.createElement('div');
+      heroDiv.style.cssText = 'text-align:center;margin-bottom:50px;';
+      const h1 = document.createElement('h1');
+      h1.style.cssText = 'font-size:clamp(45px,8vw,80px);background:var(--gradient-blue);-webkit-background-clip:text;background-clip:text;color:transparent;font-family:"Orbitron",sans-serif;font-weight:900;letter-spacing:4px;';
+      h1.textContent = 'FOOTBALL ZONE';
+      const subtitle = document.createElement('p');
+      subtitle.style.cssText = 'color:var(--text-muted);margin-top:18px;font-size:1.4rem;max-width:750px;margin:18px auto 0;line-height:1.8;';
+      subtitle.textContent = 'Энциклопедия величайших клубов мира. История, тактика, звёзды и достижения.';
+      heroDiv.appendChild(h1);
+      heroDiv.appendChild(subtitle);
+      homePage.appendChild(heroDiv);
+
+      const statsContainer = document.createElement('div');
+      statsContainer.style.cssText = 'display:flex;gap:30px;justify-content:center;margin:45px auto;flex-wrap:wrap;';
+      const stats = [
+        { value: '3.9 млрд', label: 'фанатов' },
+        { value: '211', label: 'стран' },
+        { value: '140+', label: 'лет истории' },
+        { value: '6', label: 'континентов' }
+      ];
+      stats.forEach((s) => {
+        const card = document.createElement('div');
+        card.className = 'glass-card fade-in-up';
+        card.style.cssText = 'flex:1;min-width:200px;text-align:center;padding:30px;';
+        card.innerHTML = `<div style="font-size:2.8rem;font-weight:900;color:var(--accent);font-family:'Orbitron',sans-serif;margin-bottom:10px;">${s.value}</div><div style="color:var(--text-muted);font-weight:700;text-transform:uppercase;letter-spacing:2px;font-size:1rem;">${s.label}</div>`;
+        statsContainer.appendChild(card);
+      });
+      homePage.appendChild(statsContainer);
+
+      const sliderCard = document.createElement('div');
+      sliderCard.className = 'glass-card';
+      sliderCard.style.marginBottom = '45px';
+      const sliderTitle = document.createElement('h3');
+      sliderTitle.textContent = 'Исторические моменты';
+      sliderTitle.style.cssText = 'text-align:center;margin-bottom:30px;font-family:"Orbitron",sans-serif;letter-spacing:3px;font-size:1.8rem;color:var(--accent);';
+      sliderCard.appendChild(sliderTitle);
+      const sliderContainer = document.createElement('div');
+      sliderContainer.className = 'slider-container';
+      const sliderWrapper = document.createElement('div');
+      sliderWrapper.className = 'slider-wrapper';
+      sliderWrapper.id = 'historySlider';
+      sliderSlides.forEach(slide => {
+        const slideDiv = document.createElement('div');
+        slideDiv.className = 'slider-slide';
+        slideDiv.innerHTML = `<h3>${slide.title}</h3><p>${slide.text}</p>`;
+        sliderWrapper.appendChild(slideDiv);
+      });
+      sliderContainer.appendChild(sliderWrapper);
+      const prevBtn = document.createElement('button');
+      prevBtn.className = 'slider-btn slider-prev';
+      prevBtn.id = 'slidePrev';
+      prevBtn.textContent = '<';
+      const nextBtn = document.createElement('button');
+      nextBtn.className = 'slider-btn slider-next';
+      nextBtn.id = 'slideNext';
+      nextBtn.textContent = '>';
+      sliderContainer.appendChild(prevBtn);
+      sliderContainer.appendChild(nextBtn);
+      sliderCard.appendChild(sliderContainer);
+      homePage.appendChild(sliderCard);
+
+      const compareCard = document.createElement('div');
+      compareCard.className = 'glass-card';
+      compareCard.style.marginBottom = '45px';
+      const compareTitle = document.createElement('h3');
+      compareTitle.textContent = 'Сравнение клубов';
+      compareTitle.style.cssText = 'text-align:center;margin-bottom:30px;font-family:"Orbitron",sans-serif;letter-spacing:3px;font-size:1.8rem;color:var(--accent);';
+      compareCard.appendChild(compareTitle);
+      const compareContainer = document.createElement('div');
+      compareContainer.className = 'compare-container';
+      const clubKeys = Object.keys(clubsData);
+      
+      const compareCard1 = document.createElement('div');
+      compareCard1.className = 'compare-card';
+      const select1 = document.createElement('select');
+      select1.id = 'club1Select';
+      select1.className = 'compare-select';
+      clubKeys.forEach(key => {
+        const opt = document.createElement('option');
+        opt.value = key;
+        opt.textContent = clubsData[key].name;
+        if (key === 'real') opt.selected = true;
+        select1.appendChild(opt);
+      });
+      const emblem1 = document.createElement('img');
+      emblem1.id = 'club1Emblem';
+      emblem1.style.cssText = 'width:100px;margin:20px auto;display:block;border-radius:50%;border:4px solid var(--border);';
+      emblem1.src = clubsData.real.emblem;
+      const info1 = document.createElement('div');
+      info1.id = 'club1Info';
+      info1.innerHTML = `<p style="font-weight:800;margin:10px 0;">Трофеев: ${clubsData.real.trophies}</p><p>Основан: ${clubsData.real.founded}</p><p>Стадион: ${clubsData.real.stadium}</p>`;
+      compareCard1.append(select1, emblem1, info1);
+
+      const compareCard2 = document.createElement('div');
+      compareCard2.className = 'compare-card';
+      const select2 = document.createElement('select');
+      select2.id = 'club2Select';
+      select2.className = 'compare-select';
+      clubKeys.forEach(key => {
+        const opt = document.createElement('option');
+        opt.value = key;
+        opt.textContent = clubsData[key].name;
+        if (key === 'barca') opt.selected = true;
+        select2.appendChild(opt);
+      });
+      const emblem2 = document.createElement('img');
+      emblem2.id = 'club2Emblem';
+      emblem2.style.cssText = 'width:100px;margin:20px auto;display:block;border-radius:50%;border:4px solid var(--border);';
+      emblem2.src = clubsData.barca.emblem;
+      const info2 = document.createElement('div');
+      info2.id = 'club2Info';
+      info2.innerHTML = `<p style="font-weight:800;margin:10px 0;">Трофеев: ${clubsData.barca.trophies}</p><p>Основан: ${clubsData.barca.founded}</p><p>Стадион: ${clubsData.barca.stadium}</p>`;
+      compareCard2.append(select2, emblem2, info2);
+
+      compareContainer.append(compareCard1, compareCard2);
+      compareCard.appendChild(compareContainer);
+
+      const h2hDiv = document.createElement('div');
+      h2hDiv.id = 'headToHead';
+      h2hDiv.style.cssText = 'margin-top:25px;background:var(--surface-soft);border-radius:12px;padding:25px;border:3px solid var(--border);';
+      h2hDiv.innerHTML = '<strong style="color:var(--accent);font-size:1.3rem;">Статистика встреч:</strong><div id="h2hText" style="margin-top:15px;color:var(--text);line-height:1.9;"></div><div class="progress-bar" style="margin-top:20px;"><div class="progress-fill" id="h2hBar"></div></div>';
+      compareCard.appendChild(h2hDiv);
+      homePage.appendChild(compareCard);
+
+      const gridContainer = document.createElement('div');
+      gridContainer.style.cssText = 'display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:40px;';
+
+      const calendarCard = document.createElement('div');
+      calendarCard.className = 'glass-card fade-in-up';
+      calendarCard.innerHTML = '<h3 style="margin-bottom:25px;font-family:"Orbitron",sans-serif;letter-spacing:3px;font-size:1.7rem;color:var(--accent);">Топ-матчи</h3><div id="matchesCalendar"></div>';
+      calendarCard.querySelector('#matchesCalendar').innerHTML = `
+        <div style="background:var(--surface-soft);border-radius:10px;padding:20px;margin-bottom:18px;border-left:5px solid var(--accent);"><strong style="color:var(--accent);">1 июня 2024</strong><br><span style="font-weight:800;">Реал — Боруссия Д</span><br><span style="color:var(--text-muted);">Финал ЛЧ, Уэмбли</span></div>
+        <div style="background:var(--surface-soft);border-radius:10px;padding:20px;margin-bottom:18px;border-left:5px solid var(--accent);"><strong style="color:var(--accent);">25 мая 2024</strong><br><span style="font-weight:800;">Сити — МЮ</span><br><span style="color:var(--text-muted);">Финал Кубка, Уэмбли</span></div>
+        <div style="background:var(--surface-soft);border-radius:10px;padding:20px;border-left:5px solid var(--accent);"><strong style="color:var(--accent);">2 июня 2024</strong><br><span style="font-weight:800;">Барса — Бавария</span><br><span style="color:var(--text-muted);">Товарищеский, Камп Ноу</span></div>
+      `;
+      gridContainer.appendChild(calendarCard);
+
+      const timelineCard = document.createElement('div');
+      timelineCard.className = 'glass-card fade-in-up';
+      timelineCard.innerHTML = '<h3 style="margin-bottom:25px;font-family:"Orbitron",sans-serif;letter-spacing:3px;font-size:1.7rem;color:var(--accent);">Таймлайн</h3><div id="timeline"></div>';
+      const timelineContent = timelineCard.querySelector('#timeline');
+      timelineData.forEach(item => {
+        const div = document.createElement('div');
+        div.className = 'timeline-item';
+        div.innerHTML = `<strong>${item.year}</strong> — ${item.text}`;
+        timelineContent.appendChild(div);
+      });
+      gridContainer.appendChild(timelineCard);
+
+      const quizCard = document.createElement('div');
+      quizCard.className = 'glass-card fade-in-up';
+      quizCard.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:25px;">
+          <h3 style="font-family:'Orbitron',sans-serif;letter-spacing:3px;font-size:1.7rem;color:var(--accent);">Викторина</h3>
+          <span id="quizScoreSingle" style="background:var(--accent);padding:8px 20px;border-radius:8px;font-weight:900;font-family:'Orbitron',sans-serif;color:#ffffff;">Счёт: 0</span>
+        </div>
+        <div id="singleQuizContainer"></div>
+        <button id="nextQuizQuestionBtn" class="btn" style="margin-top:25px;width:100%;">СЛЕДУЮЩИЙ</button>
+      `;
+      gridContainer.appendChild(quizCard);
+
+      const stadiumCard = document.createElement('div');
+      stadiumCard.className = 'glass-card fade-in-up';
+      stadiumCard.innerHTML = '<h3 style="margin-bottom:25px;font-family:"Orbitron",sans-serif;letter-spacing:3px;font-size:1.7rem;color:var(--accent);">Стадионы</h3><div class="stadium-container"><div class="stadium-selector" id="stadiumMap"></div><div id="stadiumDetailPanel"></div></div>';
+      const stadiumMap = stadiumCard.querySelector('#stadiumMap');
+      const stadiumDetailPanel = stadiumCard.querySelector('#stadiumDetailPanel');
+      stadiumsFull.forEach(st => {
+        const marker = document.createElement('div');
+        marker.className = 'stadium-marker';
+        marker.textContent = st.name.split(',')[0];
+        marker.addEventListener('click', () => {
+          stadiumDetailPanel.innerHTML = `<div class="stadium-info-panel"><div class="stadium-detail-text">${st.details}</div><div class="stadium-detail-img"><img src="${st.img}" alt="${st.name}" onerror="this.src='https://placehold.co/200x150?text=Нет+фото';"></div></div>`;
+        });
+        stadiumMap.appendChild(marker);
+      });
+      stadiumDetailPanel.innerHTML = '<div class="stadium-info-panel"><div class="stadium-detail-text">Нажмите на стадион для подробностей</div></div>';
+      gridContainer.appendChild(stadiumCard);
+      homePage.appendChild(gridContainer);
+
+      const newsCard = document.createElement('div');
+      newsCard.className = 'glass-card';
+      newsCard.style.marginTop = '45px';
+      newsCard.innerHTML = '<h3 style="margin-bottom:30px;font-family:"Orbitron",sans-serif;letter-spacing:3px;font-size:1.7rem;color:var(--accent);">Новости</h3><div class="news-grid" id="newsGrid"></div>';
+      const newsGrid = newsCard.querySelector('#newsGrid');
+      newsItems.forEach(item => {
+        const div = document.createElement('div');
+        div.className = 'news-card';
+        div.textContent = item;
+        newsGrid.appendChild(div);
+      });
+      homePage.appendChild(newsCard);
+      mainContainer.appendChild(homePage);
+
+      // ============ CLUB PAGES ============
+      clubKeys.forEach(key => {
+        const club = clubsData[key];
+        const page = document.createElement('section');
+        page.id = key;
+        page.className = 'page';
+        const innerDiv = document.createElement('div');
+        innerDiv.style.cssText = 'max-width:1500px;margin:0 auto;';
+        const card = document.createElement('div');
+        card.className = 'glass-card';
+
+        const headerDiv = document.createElement('div');
+        headerDiv.style.cssText = 'text-align:center;margin-bottom:30px;';
+        const emblemImg = document.createElement('img');
+        emblemImg.src = club.emblem;
+        emblemImg.className = 'club-emblem';
+        emblemImg.onerror = function() { this.src = `https://placehold.co/160x160?text=${club.name.charAt(0)}`; };
+        const clubName = document.createElement('h1');
+        clubName.style.cssText = 'font-size:3.2rem;font-family:"Orbitron",sans-serif;letter-spacing:4px;margin-top:15px;color:var(--accent-dark);';
+        clubName.textContent = club.name;
+        headerDiv.append(emblemImg, clubName);
+        card.appendChild(headerDiv);
+
+        const photo = document.createElement('img');
+        photo.src = club.photo;
+        photo.className = 'team-photo';
+        photo.onerror = function() { 
+          this.src = club.photoFallback;
+          this.onerror = function() { this.src = `https://placehold.co/1200x500?text=${club.name}`; };
+        };
+        card.appendChild(photo);
+
+        const infoGrid = document.createElement('div');
+        infoGrid.className = 'info-grid';
+        const chips = [
+          { strong: club.lch, text: 'ЛЧ' },
+          { strong: club.trophies, text: 'трофеев' },
+          { strong: club.founded, text: 'год' },
+          { strong: club.stadium.replace('Стадион ', ''), text: 'стадион' }
+        ];
+        chips.forEach(chip => {
+          const chipDiv = document.createElement('div');
+          chipDiv.className = 'info-chip';
+          chipDiv.innerHTML = `<strong>${chip.strong}</strong><span>${chip.text}</span>`;
+          infoGrid.appendChild(chipDiv);
+        });
+        card.appendChild(infoGrid);
+
+        const tabsDiv = document.createElement('div');
+        tabsDiv.className = 'club-tabs';
+        tabsDiv.innerHTML = `
+          <div class="club-tab active" data-tab="history">История</div>
+          <div class="club-tab" data-tab="philosophy">Тактика</div>
+          <div class="club-tab" data-tab="stars">Звёзды</div>
+          <div class="club-tab" data-tab="matches">Матчи</div>
+        `;
+        card.appendChild(tabsDiv);
+
+        const historyTab = document.createElement('div');
+        historyTab.className = 'tab-content active';
+        historyTab.id = 'history';
+        historyTab.innerHTML = club.history;
+        card.appendChild(historyTab);
+
+        const philosophyTab = document.createElement('div');
+        philosophyTab.className = 'tab-content';
+        philosophyTab.id = 'philosophy';
+        philosophyTab.innerHTML = club.philosophy;
+        card.appendChild(philosophyTab);
+
+        const starsTab = document.createElement('div');
+        starsTab.className = 'tab-content';
+        starsTab.id = 'stars';
+        const starsGrid = document.createElement('div');
+        starsGrid.className = 'stars-grid';
+        club.stars.forEach(star => {
+          const starCard = document.createElement('div');
+          starCard.className = 'star-card';
+          starCard.innerHTML = `
+            <div class="star-header">
+              <img src="${star.photo}" alt="${star.name}" class="star-photo" onerror="this.src='https://placehold.co/140x140?text=${star.name.split(' ')[0].charAt(0)}'">
+              <div class="star-name">${star.name}</div>
+              <div class="star-position">${star.position}</div>
+            </div>
+            <div class="star-body">
+              <div class="star-stats">
+                ${Object.entries(star.stats).map(([k, v]) => `<div class="stat-item"><span class="stat-value">${v}</span><span class="stat-label">${k==='goals'?'Голы':k==='assists'?'Ассисты':k==='apps'?'Матчи':'Сухие'}</span></div>`).join('')}
+              </div>
+              <div class="star-bio">${star.bio}</div>
+              <div class="star-quote">${star.quote}</div>
+            </div>
+          `;
+          starsGrid.appendChild(starCard);
+        });
+        starsTab.appendChild(starsGrid);
+        card.appendChild(starsTab);
+
+        const matchesTab = document.createElement('div');
+        matchesTab.className = 'tab-content';
+        matchesTab.id = 'matches';
+        if (club.matches?.length) {
+          const matchesDiv = document.createElement('div');
+          matchesDiv.className = 'matches-list';
+          matchesDiv.innerHTML = '<h4 style="margin-bottom:20px;">ПОСЛЕДНИЕ МАТЧИ</h4>';
+          club.matches.forEach(m => {
+            const matchItem = document.createElement('div');
+            matchItem.className = 'match-item';
+            matchItem.innerHTML = `<span style="font-weight:800;">${m.opponent}</span><span class="match-score">${m.score}</span><span style="color:var(--text-muted);">${m.tournament}</span>`;
+            matchesDiv.appendChild(matchItem);
+          });
+          matchesTab.appendChild(matchesDiv);
+        }
+        card.appendChild(matchesTab);
+        innerDiv.appendChild(card);
+        page.appendChild(innerDiv);
+        mainContainer.appendChild(page);
+      });
+
+      const footer = document.createElement('footer');
+      footer.textContent = 'Футбол — больше чем игра. Энциклопедия великих клубов.';
+      mainContainer.appendChild(footer);
+
+      app.appendChild(mainContainer);
+      document.body.appendChild(app);
+
+      // ============ ЛОГИКА ============
+      let currentPage = 'home';
+      const navLinks = document.querySelectorAll('.nav-link');
+      const pages = document.querySelectorAll('.page');
+      function switchPage(targetId) {
+        if (targetId === currentPage) return;
+        const oldPage = document.getElementById(currentPage);
+        const newPage = document.getElementById(targetId);
+        if (oldPage) { oldPage.classList.remove('active'); oldPage.style.display = 'none'; }
+        if (newPage) { newPage.style.display = 'block'; newPage.classList.add('active'); }
+        navLinks.forEach(l => l.classList.toggle('active', l.dataset.page === targetId));
+        currentPage = targetId;
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+      navLinks.forEach(link => {
+        link.addEventListener('click', e => { e.preventDefault(); if (link.dataset.page) switchPage(link.dataset.page); });
+      });
+      pages.forEach(p => { if (p.id !== 'home') p.style.display = 'none'; });
+
+      let slideIndex = 0;
+      const sliderWrapperEl = document.getElementById('historySlider');
+      const totalSlides = sliderSlides.length;
+      function updateSlider() { sliderWrapperEl.style.transform = `translateX(-${slideIndex * 100}%)`; }
+      document.getElementById('slidePrev').addEventListener('click', () => { slideIndex = (slideIndex - 1 + totalSlides) % totalSlides; updateSlider(); });
+      document.getElementById('slideNext').addEventListener('click', () => { slideIndex = (slideIndex + 1) % totalSlides; updateSlider(); });
+
+      function getHeadToHead(a, b) {
+        const key = `${a}_${b}`, rev = `${b}_${a}`;
+        const data = h2hDetailed[key] || h2hDetailed[rev];
+        return data || { left: 50, right: 50, matches: 0, text: "Данных недостаточно." };
+      }
+      function updateCompare() {
+        const id1 = select1.value, id2 = select2.value;
+        const c1 = clubsData[id1], c2 = clubsData[id2];
+        emblem1.src = c1.emblem; emblem2.src = c2.emblem;
+        info1.innerHTML = `<p style="font-weight:800;margin:10px 0;">Трофеев: ${c1.trophies}</p><p>Основан: ${c1.founded}</p><p>Стадион: ${c1.stadium}</p>`;
+        info2.innerHTML = `<p style="font-weight:800;margin:10px 0;">Трофеев: ${c2.trophies}</p><p>Основан: ${c2.founded}</p><p>Стадион: ${c2.stadium}</p>`;
+        const h = getHeadToHead(id1, id2);
+        document.getElementById('h2hText').innerHTML = `<strong style="color:var(--accent);">${c1.name}</strong> ${h.left}% — <strong style="color:var(--accent);">${c2.name}</strong> ${h.right}%<br><span style="color:var(--text-muted);">Матчей:</span> ${h.matches || 'н/д'}<br><span style="color:var(--text-muted);"></span> ${h.text}`;
+        document.getElementById('h2hBar').style.width = `${h.left}%`;
+      }
+      select1.addEventListener('change', updateCompare);
+      select2.addEventListener('change', updateCompare);
+      updateCompare();
+
+      document.addEventListener('click', function(e) {
+        if (e.target.classList.contains('club-tab')) {
+          const tab = e.target;
+          const container = tab.closest('.glass-card');
+          container.querySelectorAll('.club-tab').forEach(t => t.classList.remove('active'));
+          container.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+          tab.classList.add('active');
+          container.querySelector('#' + tab.dataset.tab).classList.add('active');
+        }
+      });
+
+      let currentQuiz = null, quizAnswered = false, quizScore = 0;
+      const quizContainer = document.getElementById('singleQuizContainer');
+      const quizScoreEl = document.getElementById('quizScoreSingle');
+      function getRandomQuiz() { return { ...quizBank[Math.floor(Math.random() * quizBank.length)] }; }
+      function renderQuiz() {
+        quizContainer.innerHTML = '';
+        if (!currentQuiz) currentQuiz = getRandomQuiz();
+        const title = document.createElement('div');
+        title.style.cssText = 'font-weight:900;margin-bottom:25px;font-size:1.3rem;line-height:1.6;color:var(--text);';
+        title.textContent = currentQuiz.text;
+        quizContainer.appendChild(title);
+        const feedbackDiv = document.createElement('div');
+        feedbackDiv.className = 'quiz-feedback';
+        feedbackDiv.id = 'quizFeedbackMsg';
+        currentQuiz.options.forEach((opt, idx) => {
+          const optDiv = document.createElement('div');
+          optDiv.className = 'quiz-option';
+          optDiv.textContent = opt;
+          optDiv.addEventListener('click', () => {
+            if (quizAnswered) { feedbackDiv.textContent = 'Вы уже ответили. Нажмите следующий вопрос.'; feedbackDiv.style.background = 'var(--surface-soft)'; feedbackDiv.style.color = 'var(--accent)'; return; }
+            if (idx === currentQuiz.correct) {
+              optDiv.classList.add('correct-highlight');
+              quizScore++; quizScoreEl.textContent = `Счёт: ${quizScore}`;
+              feedbackDiv.textContent = 'Верно. +1 балл'; feedbackDiv.style.background = 'var(--accent)'; feedbackDiv.style.color = '#ffffff';
+            } else {
+              optDiv.classList.add('wrong-highlight');
+              const allOpts = quizContainer.querySelectorAll('.quiz-option');
+              if (allOpts[currentQuiz.correct]) allOpts[currentQuiz.correct].classList.add('correct-highlight');
+              feedbackDiv.textContent = `Ошибка. Правильно: ${currentQuiz.options[currentQuiz.correct]}`;
+              feedbackDiv.style.background = 'var(--surface-soft)'; feedbackDiv.style.color = 'var(--accent)';
+            }
+            quizAnswered = true;
+          });
+          quizContainer.appendChild(optDiv);
+        });
+        quizContainer.appendChild(feedbackDiv);
+      }
+      document.getElementById('nextQuizQuestionBtn').addEventListener('click', () => { currentQuiz = getRandomQuiz(); quizAnswered = false; renderQuiz(); });
+      renderQuiz();
+
+    })();
+  </script>
+</body>
+</html>
